@@ -4,6 +4,13 @@ import { error } from "@sveltejs/kit";
 import { createClient } from "$lib/prismicio";
 
 export async function load({ params, fetch, cookies, parent }) {
+  // A uid holding a backslash or a control character is a 404 before any
+  // query: no Prismic uid can hold one, and @prismicio/client does not escape
+  // `\` when it builds the query, so `/foo%5C` (uid `foo\`) would otherwise
+  // throw a ParsingError and answer 500. (Ported from
+  // reddoorla/reddoor-starter#262, 2026-12-16.)
+  if (/[\\\p{Cc}]/u.test(params.uid)) error(404, "Page not found");
+
   const client = createClient({ fetch, cookies });
 
   let page;
