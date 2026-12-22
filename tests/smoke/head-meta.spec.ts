@@ -15,7 +15,9 @@ for (const route of smokeRoutes.filter((r) => (r.expectStatus ?? 200) === 200)) 
     const html = await (await request.get(route.path)).text();
     expect(attr(html, /<link rel="canonical" href="([^"]*)"/)).toBe(ORIGIN + route.path);
     expect(attr(html, /<meta property="og:url" content="([^"]*)"/)).toBe(ORIGIN + route.path);
-    expect(attr(html, /<meta property="og:title" content="([^"]*)"/)).toBeTruthy();
+    expect(attr(html, /<meta property="og:title" content="([^"]*)"/)).toBe(
+      attr(html, /<title>([^<]*)<\/title>/),
+    );
     expect(attr(html, /<meta property="og:description" content="([^"]*)"/)).toBeTruthy();
     expect(html).not.toMatch(/<meta name="robots"/);
   });
@@ -38,5 +40,13 @@ test("/preview is not indexed and points at the home page", async ({ request }) 
 test("a 404 names no canonical URL", async ({ request }) => {
   const response = await request.get("/this-page-does-not-exist");
   expect(response.status()).toBe(404);
+  const html = await response.text();
+  expect(html).not.toMatch(/rel="canonical"/);
+  expect(html).not.toMatch(/property="og:url"/);
+});
+
+test("/slice-simulator, a tooling route, names no canonical URL", async ({ request }) => {
+  const response = await request.get("/slice-simulator");
+  expect(response.status()).toBe(200);
   expect(await response.text()).not.toMatch(/rel="canonical"/);
 });

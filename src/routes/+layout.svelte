@@ -36,9 +36,17 @@
 
   // `/preview/...` serves the same page as `/...` for the Prismic preview, so
   // it is never indexed and the canonical URL is the page without the prefix,
-  // on the production host whatever host served it.
+  // on the production host whatever host served it. Only the content routes
+  // name one: `/slice-simulator` and `/dev/*` are tooling. Netlify also
+  // serves a prerendered page at `/contact.html` and `/index.html`, and after
+  // hydration the pathname is that alias, so the suffix comes off too.
   let isPreviewRoute = $derived(!!page.params.preview);
-  let canonical = $derived(SITE_URL + (page.url.pathname.replace(/^\/preview(?=\/|$)/, "") || "/"));
+  let isContentRoute = $derived(!!page.route.id?.startsWith("/[[preview=preview]]"));
+  let canonical = $derived(
+    SITE_URL +
+      (page.url.pathname.replace(/^\/preview(?=\/|$)/, "").replace(/(?:\/index)?\.html$/, "") ||
+        "/"),
+  );
   let description = $derived(page.data.meta_description || DEFAULT_DESCRIPTION);
 </script>
 
@@ -48,7 +56,7 @@
   {#if isPreviewRoute}
     <meta name="robots" content="noindex" />
   {/if}
-  {#if !page.error}
+  {#if isContentRoute && !page.error}
     <link rel="canonical" href={canonical} />
     <meta property="og:url" content={canonical} />
   {/if}
