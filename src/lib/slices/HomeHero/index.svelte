@@ -16,6 +16,7 @@
 >
   <ContentWidth class="flex flex-col h-full items-start justify-end relative">
     <PrismicImage
+      fallbackAlt=""
       class="w-3/5 pb-4 -translate-x-[20%] hidden xs:block md:hidden"
       field={slice.primary.aed_image}
       widths={cappedWidths(slice.primary.aed_image)}
@@ -24,6 +25,7 @@
       fetchpriority="high"
     />
     <PrismicImage
+      fallbackAlt=""
       class="md:w-2/3 mb-48 md:mb-64"
       field={slice.primary.title_image}
       widths={cappedWidths(slice.primary.title_image)}
@@ -37,6 +39,7 @@
       <h3 class="md:w-1/2">{slice.primary.subtitle}</h3>
     </div>
     <PrismicImage
+      fallbackAlt=""
       class="absolute bottom-8 right-0 w-1/2 translate-x-[20%] hidden md:block"
       field={slice.primary.aed_image}
       widths={cappedWidths(slice.primary.aed_image)}

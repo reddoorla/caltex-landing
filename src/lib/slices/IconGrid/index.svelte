@@ -26,6 +26,7 @@
                  and in the two-column band from 768px to 1023px (a 58px label at
                  768px, whose words ran out of the card). -->
             <PrismicImage
+              fallbackAlt=""
               class="w-20 h-20 min-[430px]:w-32 min-[430px]:h-32 md:w-20 md:h-20 lg:w-32 lg:h-32 shrink-0"
               field={card.icon}
               widths={cappedWidths(card.icon, [128, 256, 384])}

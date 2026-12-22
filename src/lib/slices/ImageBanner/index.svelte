@@ -21,6 +21,7 @@
     priority
   >
     <PrismicImage
+      fallbackAlt=""
       class="w-full md:w-3/5"
       field={slice.primary.title_image}
       widths={cappedWidths(slice.primary.title_image)}
