@@ -19,6 +19,7 @@
   data-slice-variation={slice.variation}
 >
   <PrismicImage
+    fallbackAlt=""
     class={[
       "absolute h-[100vw] w-screen top-0 right-[4vw] lg:top-[5vw] lg:left-0 lg:h-[40vw] lg:w-[40vw] rounded-r-lg",
       !isContact && "object-cover object-right",
