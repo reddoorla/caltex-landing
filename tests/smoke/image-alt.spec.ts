@@ -28,7 +28,7 @@ test("every PrismicImage in src/ passes fallbackAlt or alt", () => {
     f.endsWith(".svelte"),
   );
   const tags = files.flatMap((f) =>
-    (readFileSync(join("src", f), "utf8").match(/<PrismicImage\b[^>]*>/g) ?? []).map(
+    (readFileSync(join("src", f), "utf8").match(/<PrismicImage\s[^>]*>/g) ?? []).map(
       (tag) => `${f}: ${tag}`,
     ),
   );
