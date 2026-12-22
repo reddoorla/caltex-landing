@@ -34,26 +34,20 @@
   const DEFAULT_DESCRIPTION =
     "Caltex Medical: AEDs and program management currently serving the Texas Hill Country and San Antonio area.";
 
-  // `/preview/...` serves the same page as `/...` for the Prismic preview, so
-  // it is never indexed and the canonical URL is the page without the prefix,
-  // on the production host whatever host served it. Only the content routes
-  // name one: `/slice-simulator` and `/dev/*` are tooling. Netlify also
-  // serves a prerendered page at `/contact.html` and `/index.html`, and after
-  // hydration the pathname is that alias, so the suffix comes off too.
-  let isPreviewRoute = $derived(!!page.params.preview);
+  // The canonical URL is built from the document, not the request: the home
+  // page, or the page's uid, on the production host. So `/preview/...`, the
+  // netlify.app hosts and any alias path all name the one real URL. Only the
+  // content routes name one: `/slice-simulator` and `/dev/*` are tooling.
+  // `/preview/...` is the same page served for the Prismic preview, never indexed.
   let isContentRoute = $derived(!!page.route.id?.startsWith("/[[preview=preview]]"));
-  let canonical = $derived(
-    SITE_URL +
-      (page.url.pathname.replace(/^\/preview(?=\/|$)/, "").replace(/(?:\/index)?\.html$/, "") ||
-        "/"),
-  );
+  let canonical = $derived(`${SITE_URL}/${page.params.uid ? (page.data.page?.uid ?? "") : ""}`);
   let description = $derived(page.data.meta_description || DEFAULT_DESCRIPTION);
 </script>
 
 <svelte:head>
   <title>{page.data.title}</title>
   <meta name="description" content={description} />
-  {#if isPreviewRoute}
+  {#if page.params.preview}
     <meta name="robots" content="noindex" />
   {/if}
   {#if isContentRoute && !page.error}

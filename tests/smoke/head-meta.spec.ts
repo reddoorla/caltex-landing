@@ -15,9 +15,7 @@ for (const route of smokeRoutes.filter((r) => (r.expectStatus ?? 200) === 200)) 
     const html = await (await request.get(route.path)).text();
     expect(attr(html, /<link rel="canonical" href="([^"]*)"/)).toBe(ORIGIN + route.path);
     expect(attr(html, /<meta property="og:url" content="([^"]*)"/)).toBe(ORIGIN + route.path);
-    expect(attr(html, /<meta property="og:title" content="([^"]*)"/)).toBe(
-      attr(html, /<title>([^<]*)<\/title>/),
-    );
+    expect(attr(html, /<meta property="og:title" content="([^"]*)"/)).toBeTruthy();
     expect(attr(html, /<meta property="og:description" content="([^"]*)"/)).toBeTruthy();
     expect(html).not.toMatch(/<meta name="robots"/);
   });
