@@ -22,14 +22,14 @@ export async function load({ params, fetch, cookies, parent }) {
   }
 
   // The home document's meta values, as the layout load returns them.
-  const home = await parent();
+  const layout = await parent();
 
   return {
     page,
     title: `${asText(page.data.title)} | Caltex Medical`,
-    meta_description: page.data.meta_description || home.meta_description,
-    meta_title: page.data.meta_title || home.meta_title,
-    meta_image: page.data.meta_image.url || home.meta_image,
+    meta_description: page.data.meta_description || layout.meta_description,
+    meta_title: page.data.meta_title || layout.meta_title,
+    meta_image: page.data.meta_image.url || layout.meta_image,
   };
 }
 

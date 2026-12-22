@@ -12,7 +12,8 @@ for (const route of smokeRoutes.filter((r) => (r.expectStatus ?? 200) === 200)) 
     const html = await response.text();
     // The page did carry its inline data: the layout's nav is in it.
     expect(html).toContain("navigation:[");
-    // Keys of the inline data, so a hashed asset name cannot match.
-    expect(html.match(/\b(?:s[1-8]_[a-z_]+|aed):/g) ?? []).toEqual([]);
+    // Keys of the inline data only (after `{` or `,`), so neither a hashed
+    // asset name nor page copy can match.
+    expect(html.match(/[{,](?:s[1-8]_[a-z_]+|aed):/g) ?? []).toEqual([]);
   });
 }
