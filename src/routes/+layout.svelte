@@ -15,6 +15,7 @@
   import { Menu } from "@lucide/svelte";
   import { requestModal } from "$lib/stores/requestModal.svelte";
   import { CONTACT } from "$lib/constants/contact";
+  import { SITE_URL } from "$lib/site";
 
   let { children, data }: LayoutProps = $props();
 
@@ -32,14 +33,29 @@
   // Copy taken verbatim from the live homepage subtitle.
   const DEFAULT_DESCRIPTION =
     "Caltex Medical: AEDs and program management currently serving the Texas Hill Country and San Antonio area.";
+
+  // `/preview/...` serves the same page as `/...` for the Prismic preview, so
+  // it is never indexed and the canonical URL is the page without the prefix,
+  // on the production host whatever host served it.
+  let isPreviewRoute = $derived(!!page.params.preview);
+  let canonical = $derived(SITE_URL + (page.url.pathname.replace(/^\/preview(?=\/|$)/, "") || "/"));
+  let description = $derived(page.data.meta_description || DEFAULT_DESCRIPTION);
 </script>
 
 <svelte:head>
   <title>{page.data.title}</title>
-  <meta name="description" content={page.data.meta_description || DEFAULT_DESCRIPTION} />
-  {#if page.data.meta_title}
-    <meta property="og:title" content={page.data.meta_title} />
+  <meta name="description" content={description} />
+  {#if isPreviewRoute}
+    <meta name="robots" content="noindex" />
   {/if}
+  {#if !page.error}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:url" content={canonical} />
+  {/if}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Caltex Medical" />
+  <meta property="og:title" content={page.data.meta_title || page.data.title} />
+  <meta property="og:description" content={description} />
   {#if page.data.meta_image}
     <meta property="og:image" content={page.data.meta_image} />
     <meta name="twitter:card" content="summary_large_image" />
