@@ -4,6 +4,7 @@
 import type { Adapter } from '@payloadcms/plugin-cloud-storage/types'
 
 import { getStore } from '@netlify/blobs'
+import { getFilePrefix } from '@payloadcms/plugin-cloud-storage/utilities'
 
 const STORE = 'payload-media'
 
@@ -14,7 +15,7 @@ const store = () =>
     ? getStore({ name: STORE, siteID: process.env.NETLIFY_SITE_ID, token: process.env.NETLIFY_BLOBS_TOKEN })
     : getStore(STORE)
 
-export const netlifyBlobs: Adapter = () => ({
+export const netlifyBlobs: Adapter = ({ collection, prefix: collectionPrefix }) => ({
   name: 'netlify-blobs',
   copyFile: async ({ from, to }) => {
     const found = await store().getWithMetadata(from, { type: 'arrayBuffer' })
@@ -29,8 +30,19 @@ export const netlifyBlobs: Adapter = () => ({
     ) as ArrayBuffer
     await store().set(storageFilePath, data, { metadata: { mimeType: file.mimeType } })
   },
-  staticHandler: async (_req, { params }) => {
-    const key = params.prefix ? `${params.prefix}/${params.filename}` : params.filename
+  staticHandler: async (req, { doc, params }) => {
+    // Payload 4 stores each file under its own object key; the plugin resolves it.
+    const prefix = await getFilePrefix({
+      collection,
+      collectionPrefix,
+      doc,
+      filename: params.filename,
+      isOriginal: params.isOriginal,
+      prefixQueryParam: params.prefix,
+      req,
+      uploadReference: params.uploadReference,
+    })
+    const key = prefix ? `${prefix}/${params.filename}` : params.filename
     const found = await store().getWithMetadata(key, { type: 'stream' })
     if (!found) return new Response('Not found', { status: 404 })
     return new Response(found.data, {
