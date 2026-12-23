@@ -329,3 +329,15 @@ The branch adds `payload-admin/`, a Payload admin on TanStack Start with this si
 Beliefs corrected on contact. The admin cannot be built nested in this repo without this repo's own install: the bundler walks up into our `tsconfig.json` and fails with `Tsconfig not found $app/tsconfig`. The Netlify CLI, run from the nested folder, deployed this site's leftover function instead of the admin's. Payload 4's Local API no longer skips access control by default, so the importer's first run was refused. A deployed Netlify function has no `NETLIFY` variable. And Prismic's image resizing does not come along: the port's `srcset` asks for widths that Payload ignores, so an 838 KB background goes to phones whole.
 
 Not done: no Turso database (the create call was refused; the deployed admin runs on a bundled SQLite copy whose writes do not last), no R2 bucket (the Cloudflare token has no R2 permission), no tests, no review of the code, and the in-admin live-preview tab answered "Nothing found".
+
+## 2026-12-23 — SPIKE, not for merging: the Payload admin runs on the operator's Turso database (branch `claude/payload-spike`)
+
+The operator created a Turso database, so the admin's bundled SQLite copy is gone and writes last: a draft saved on one function instance was read back by five new ones, then reverted. First requests took 7.9 to 8.7 s, about 7 s of it before any of our code ran, so the cold start is Payload's bundle and not the database. Warm reads were 0.2 to 0.4 s at the median. The five ported pages were rebuilt from Turso and match production at 1280, 900 and 390.
+
+Defect, named. The initial migration was generated before the storage adapter was added and lacked `media.prefix` and `media._objectkey`; the import failed with `no such column: prefix`. The seeded file had hidden it. `20261223_203712_storage_fields` adds them.
+
+Beliefs corrected on contact. A Netlify secret cannot be read back through the API, so the migration and import could not run from a session; they ran inside the function, through `/api/maintenance/*`, which exists only while `MAINTENANCE_KEY` is set (it is now deleted). A redeploy with unchanged function bytes keeps the running instance, so it is not a cold start. And the Netlify CLI's function manifest expires after two minutes: a `--no-build` deploy after that ships the function without its route, and the admin answered 404 for about 45 seconds.
+
+The first user is now forced to the admin role, because the form's default was `reviewer`, which can edit nothing. The config refuses any database but the spike's or a local file: our agent sessions carry a `TURSO_DATABASE_URL` for the fleet's live database.
+
+Not done: no users, so the draft preview has no API key to read with; no build hook, so a publish does not rebuild the ported site.
