@@ -1,7 +1,7 @@
-import { createClient } from "$lib/prismicio";
+import { createClient, isDraft } from "$lib/payload";
 
-export async function load({ fetch, cookies }) {
-  const client = createClient({ fetch, cookies });
+export async function load({ fetch, cookies, params, url }) {
+  const client = createClient({ fetch, draft: isDraft({ params, url, cookies }) });
 
   const page = await client.getSingle("home");
 

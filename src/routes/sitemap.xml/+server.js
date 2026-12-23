@@ -1,4 +1,4 @@
-import { createClient } from "$lib/prismicio";
+import { createClient } from "$lib/payload";
 // The canonical origin lives in a single $lib constant so the sitemap stays in
 // lockstep with the rest of the site. Never re-hardcode the host here — a
 // duplicated origin is exactly how a sister site drifted onto a stale www.
@@ -22,7 +22,7 @@ const TYPE_PATHS = {
 
 export async function GET({ fetch }) {
   const client = createClient({ fetch });
-  const docs = await client.dangerouslyGetAll().catch(() => []);
+  const docs = await client.getAllByType("page").catch(() => []);
 
   /** @type {Set<string>} */
   const seen = new Set();

@@ -1,8 +1,7 @@
 <script lang="ts">
   import type { LayoutProps } from "./$types";
-  import PrismicPreview from "$lib/components/PrismicPreview.svelte";
+  import PayloadPreview from "$lib/components/PayloadPreview.svelte";
   import { page } from "$app/state";
-  import { repositoryName } from "$lib/prismicio";
   import "../app.css";
   import "../fonts.css";
   import ContentWidth from "$lib/components/ContentWidth/ContentWidth.svelte";
@@ -110,5 +109,5 @@
   {/if}
 </main>
 {#if data.isPreviewSession && !page.url.pathname.startsWith("/dev/")}
-  <PrismicPreview {repositoryName} />
+  <PayloadPreview />
 {/if}

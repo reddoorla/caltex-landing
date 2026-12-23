@@ -1,9 +1,9 @@
-import { asText, NotFoundError } from "@prismicio/client";
+import { asText } from "@prismicio/client";
 import { error } from "@sveltejs/kit";
 
-import { createClient } from "$lib/prismicio";
+import { createClient, isDraft, NotFoundError } from "$lib/payload";
 
-export async function load({ params, fetch, cookies, parent }) {
+export async function load({ params, fetch, cookies, parent, url }) {
   // A uid holding a backslash or a control character is a 404 before any
   // query: no Prismic uid can hold one, and @prismicio/client does not escape
   // `\` when it builds the query, so `/foo%5C` (uid `foo\`) would otherwise
@@ -11,7 +11,7 @@ export async function load({ params, fetch, cookies, parent }) {
   // reddoorla/reddoor-starter#262, 2026-12-16.)
   if (/[\\\p{Cc}]/u.test(params.uid)) error(404, "Page not found");
 
-  const client = createClient({ fetch, cookies });
+  const client = createClient({ fetch, draft: isDraft({ params, url, cookies }) });
 
   let page;
   try {

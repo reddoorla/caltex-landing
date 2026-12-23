@@ -20,6 +20,18 @@ export const variables = defineEnvVars({
     schema: optional,
     description: "Bearer token for the central form-ingest endpoint.",
   },
+  PAYLOAD_URL: {
+    schema: optional,
+    description: "SPIKE: origin of the Payload admin the site reads content from.",
+  },
+  PAYLOAD_PREVIEW_API_KEY: {
+    schema: optional,
+    description: "SPIKE: API key of Payload's preview user, sent only on /preview requests.",
+  },
+  PREVIEW_SECRET: {
+    schema: optional,
+    description: "SPIKE: shared secret a preview link carries.",
+  },
   PUBLIC_TURNSTILE_SITE_KEY: {
     public: true,
     schema: optional,
