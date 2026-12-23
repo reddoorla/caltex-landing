@@ -319,3 +319,13 @@ This merge is the bring-main step before that promotion: `main` 3e1b51b into `st
 The site has no unit-test runner, so the test is a request-level Playwright spec, `tests/smoke/backslash-404.spec.ts`, against the dev server and the live Prismic repo. With the guard removed it went red on the first path, with the real defect: `/foo%5C` answered 500. `pnpm lint`, `pnpm check`, `pnpm build` and the whole Playwright suite (54) passed.
 
 Lands on `staging`. Production gets it at the operator's next staging → main promotion.
+
+## 2026-12-23 — SPIKE, not for merging: CalTex reading from Payload 4.0.0-beta.15 (branch `claude/payload-spike`)
+
+A spike the operator asked for to test the CMS memo's open questions on the Payload 4 beta, since 4.0 is still not final. Nothing here is meant to land: no pull request was opened, and `main`, `staging`, the Netlify sites and the Prismic repository were only read. The full findings, with evidence and screenshots, are in reddoorla/reddoor-workspace under `briefs/2026-12-23-caltex-payload-spike/`.
+
+The branch adds `payload-admin/`, a Payload admin on TanStack Start with this site's `home` and `page` types and five slices as collections and blocks (158 lines against 702 of Prismic JSON), and repoints the routes at it through `src/lib/payload.js`, which returns Payload's data in the shape `@prismicio/client` returned so the slice components did not change. All five pages matched production at 1280, 900 and 390.
+
+Beliefs corrected on contact. The admin cannot be built nested in this repo without this repo's own install: the bundler walks up into our `tsconfig.json` and fails with `Tsconfig not found $app/tsconfig`. The Netlify CLI, run from the nested folder, deployed this site's leftover function instead of the admin's. Payload 4's Local API no longer skips access control by default, so the importer's first run was refused. A deployed Netlify function has no `NETLIFY` variable. And Prismic's image resizing does not come along: the port's `srcset` asks for widths that Payload ignores, so an 838 KB background goes to phones whole.
+
+Not done: no Turso database (the create call was refused; the deployed admin runs on a bundled SQLite copy whose writes do not last), no R2 bucket (the Cloudflare token has no R2 permission), no tests, no review of the code, and the in-admin live-preview tab answered "Nothing found".
