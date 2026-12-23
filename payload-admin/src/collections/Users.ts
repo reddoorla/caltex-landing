@@ -24,5 +24,16 @@ export const Users: CollectionConfig = {
       saveToJWT: true,
     },
   ],
+  hooks: {
+    // Whoever fills in "create first user" is Reddoor. Without this they would
+    // be saved with the form's default role, reviewer, and could edit nothing.
+    beforeValidate: [
+      async ({ data, operation, req }) => {
+        if (operation !== 'create') return data
+        const { totalDocs } = await req.payload.count({ collection: 'users', overrideAccess: true, req })
+        return totalDocs === 0 ? { ...data, role: 'admin' } : data
+      },
+    ],
+  },
   versions: false,
 }
