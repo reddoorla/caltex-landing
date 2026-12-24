@@ -16,6 +16,7 @@
   <ContentWidth class="flex flex-col md:flex-row">
     <div class="w-full md:w-1/2 flex flex-col items-start md:pr-5">
       <PrismicImage
+        fallbackAlt=""
         class="w-full"
         field={slice.primary.title_image}
         widths={cappedWidths(slice.primary.title_image)}
@@ -24,6 +25,7 @@
         fetchpriority="high"
       />
       <PrismicImage
+        fallbackAlt=""
         class="w-2/3 -translate-x-[20%]"
         field={slice.primary.side_image}
         widths={cappedWidths(slice.primary.side_image)}

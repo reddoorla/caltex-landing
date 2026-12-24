@@ -62,6 +62,7 @@
       />
     {:else}
       <PrismicImage
+        fallbackAlt=""
         {field}
         widths={cappedWidths(field)}
         sizes="100vw"
