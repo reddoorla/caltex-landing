@@ -7,9 +7,9 @@
     NODE_VERSION = "24"
     COREPACK_INTEGRITY_KEYS = "0"
 
-# Baseline security headers for all responses. CSP is emitted per-response by
-# SvelteKit (see `csp` in sveltekit.config.js) so it is intentionally omitted
-# here to avoid conflicting duplicates.
+# Baseline security headers for all responses. No site-wide CSP is set,
+# here or in sveltekit.config.js; src/hooks.server.ts sends one, frame-ancestors
+# only, on /slice-simulator.
 [[headers]]
     for = "/*"
     [headers.values]
