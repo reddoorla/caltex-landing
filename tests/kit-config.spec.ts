@@ -154,7 +154,8 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 // What a source file reads from "$app/env/<type>": through a namespace import
-// (`env.NAME`, `env["NAME"]`, `const { NAME } = env`) or a named import. Kit 3
+// (`env.NAME`, `env?.NAME`, `env["NAME"]`, `const { NAME } = env`, or any of them
+// through a cast, `(env as T).NAME`) or a named import. Kit 3
 // exports only the declared names, so any of these on an undeclared name is
 // `undefined` at runtime with at most a build warning.
 function envReads(source: string): { type: "public" | "private"; name: string }[] {
@@ -173,7 +174,7 @@ function envReads(source: string): { type: "public" | "private"; name: string }[
       binding,
     );
     for (const [, name] of source.matchAll(
-      new RegExp(`\\b${binding}\\??\\.([A-Z][A-Z0-9_]*)`, "g"),
+      new RegExp(`\\b${binding}[\\s!]*\\??\\.([A-Z][A-Z0-9_]*)`, "g"),
     )) {
       add(type, name);
     }
@@ -218,6 +219,7 @@ test.describe("environment variables (kit 3 exposes only what src/env.ts declare
       '(env as Record<string, string | undefined>)["CAST_BRACKETED"];',
       "const { CAST_DESTRUCTURED } = (env as unknown as { CAST_DESTRUCTURED?: string });",
       "env?.OPTIONAL;",
+      "(env as Env)!\n  .WRAPPED;",
     ].join("\n");
     expect(
       envReads(source)
@@ -233,6 +235,7 @@ test.describe("environment variables (kit 3 exposes only what src/env.ts declare
         "private:DOTTED",
         "private:OPTIONAL",
         "private:RENAMED",
+        "private:WRAPPED",
         "public:NAMED_A",
         "public:NAMED_B",
       ].sort(),
