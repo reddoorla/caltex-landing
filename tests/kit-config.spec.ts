@@ -48,11 +48,32 @@ async function kitOptions(): Promise<Record<string, unknown>> {
   return (setup.api as { options: Record<string, unknown> }).options;
 }
 
+// What a Netlify build sets, so an origin set only there (reddoor-starter's own
+// gate is `CI || NETLIFY`) is caught too. The fixtures variable is cleared,
+// because sveltekit.config.js refuses to load with it on Netlify.
+const NETLIFY_BUILD_ENV = {
+  NETLIFY: "true",
+  CI: "true",
+  CONTEXT: "production",
+  NODE_ENV: "production",
+  URL: "https://www.example.com",
+};
+
 async function withNetlifyEnv<T>(run: () => Promise<T>): Promise<T> {
-  const names = ["URL", "DEPLOY_URL", "DEPLOY_PRIME_URL", "SITE_NAME"] as const;
+  const names = [
+    "URL",
+    "DEPLOY_URL",
+    "DEPLOY_PRIME_URL",
+    "SITE_NAME",
+    "NETLIFY",
+    "CI",
+    "CONTEXT",
+    "NODE_ENV",
+    "VITE_REDDOOR_GATE_FIXTURES",
+  ] as const;
   const saved = Object.fromEntries(names.map((n) => [n, process.env[n]]));
-  Object.assign(process.env, {
-    URL: "https://www.example.com",
+  delete process.env.VITE_REDDOOR_GATE_FIXTURES;
+  Object.assign(process.env, NETLIFY_BUILD_ENV, {
     DEPLOY_URL: "https://6123abc--example-site.netlify.app",
     DEPLOY_PRIME_URL: "https://deploy-preview-4--example-site.netlify.app",
     SITE_NAME: "example-site",
@@ -111,7 +132,7 @@ test.describe("the origin", () => {
       ],
       {
         cwd: repoRoot,
-        env: { ...process.env, URL: "https://www.example.com" },
+        env: { ...process.env, VITE_REDDOOR_GATE_FIXTURES: "", ...NETLIFY_BUILD_ENV },
         encoding: "utf-8",
       },
     );
@@ -144,11 +165,20 @@ function envReads(source: string): { type: "public" | "private"; name: string }[
     /import\s+\*\s+as\s+(\w+)\s+from\s+["']\$app\/env\/(public|private)["']/g,
   );
   for (const [, binding, type] of namespaces) {
-    for (const [, name] of source.matchAll(new RegExp(`\\b${binding}\\.([A-Z][A-Z0-9_]*)`, "g"))) {
+    // A cast changes the type, not the read: `(env as Record<…>).NAME` is
+    // `env.NAME`. Without this it was missed, and so were its brackets and
+    // destructuring (#84).
+    source = source.replace(
+      new RegExp(`\\(\\s*${binding}\\s+(?:as|satisfies)\\s[^()]*\\)`, "g"),
+      binding,
+    );
+    for (const [, name] of source.matchAll(
+      new RegExp(`\\b${binding}\\??\\.([A-Z][A-Z0-9_]*)`, "g"),
+    )) {
       add(type, name);
     }
     for (const [, name] of source.matchAll(
-      new RegExp(`\\b${binding}\\[\\s*["'\`]([A-Z][A-Z0-9_]*)["'\`]\\s*\\]`, "g"),
+      new RegExp(`\\b${binding}(?:\\?\\.)?\\[\\s*["'\`]([A-Z][A-Z0-9_]*)["'\`]\\s*\\]`, "g"),
     )) {
       add(type, name);
     }
@@ -184,6 +214,10 @@ test.describe("environment variables (kit 3 exposes only what src/env.ts declare
       "env.DOTTED;",
       'env["BRACKETED"];',
       "const { DESTRUCTURED, RENAMED: r } = env;",
+      "(env as Record<string, string | undefined>).CAST;",
+      '(env as Record<string, string | undefined>)["CAST_BRACKETED"];',
+      "const { CAST_DESTRUCTURED } = (env as unknown as { CAST_DESTRUCTURED?: string });",
+      "env?.OPTIONAL;",
     ].join("\n");
     expect(
       envReads(source)
@@ -192,8 +226,12 @@ test.describe("environment variables (kit 3 exposes only what src/env.ts declare
     ).toEqual(
       [
         "private:BRACKETED",
+        "private:CAST",
+        "private:CAST_BRACKETED",
+        "private:CAST_DESTRUCTURED",
         "private:DESTRUCTURED",
         "private:DOTTED",
+        "private:OPTIONAL",
         "private:RENAMED",
         "public:NAMED_A",
         "public:NAMED_B",

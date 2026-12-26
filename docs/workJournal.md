@@ -335,3 +335,11 @@ Slice F08 of the Reddoor-wide review (reddoorla/reddoor-workspace `audits/2026-1
 All three tests read response bodies with Playwright's `request` fixture, so they run without a browser. Each was watched red under a mutation first (the tables are in the PR bodies).
 
 Not done, on purpose: the empty `<h5>` on `/aed-programs` stays, because removing it removes a 32–48px flex gap, which a visitor would see. The brand orange on white (2.93:1), the JS-only menu, the missing `<h1>` on home and the Impact font with no fallback are all visible changes and are findings for the operator.
+
+## 2026-12-26 — The config gate names its own failure (`claude/issue-cleanup-16`, into `staging`)
+
+#84 and #87, both review minors on `tests/kit-config.spec.ts`. The site is unchanged.
+
+The one worth knowing: a broken SvelteKit config also stops the dev server Playwright starts for the smoke tests, so the run ended as "Timed out waiting from config.webServer" and the gate written for that mistake never ran. `pnpm test:smoke` now runs the gate first through `playwright.no-server.config.ts`, which starts nothing. Passing no config to `sveltekit()`, a wrong `$lib` alias and a `$app/stores` import each fail in a named test in about two seconds. The gate still runs again inside the main suite; that costs two seconds and keeps the main config the shared one.
+
+The origin check now runs as a Netlify production build does (`NETLIFY`, `CI`, `CONTEXT`, `NODE_ENV`). A read written as a cast, `(env as Record<…>).NAME`, is seen, and so is `env?.NAME`. `netlify.toml` said the CSP came from SvelteKit; the site has never set one, and the comment now says so.

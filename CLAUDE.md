@@ -18,7 +18,7 @@ because a model field delete is a manual Prismic step.
 
 There is no `pnpm verify` here. The checks are `pnpm lint`, `pnpm check`,
 `pnpm build` and `pnpm test:smoke`; CI runs the shared reusable workflow from
-`reddoorla/.github`. `tests/kit-config.spec.ts` (in `test:smoke`, no browser)
+`reddoorla/.github`. `tests/kit-config.spec.ts` (first in `test:smoke`; no browser)
 holds the SvelteKit 3 config: no `svelte.config.js`, no `paths.origin`, every
 env var `src/` reads declared in `src/env.ts` (kit 3 exposes only those; an
 undeclared read is silently `undefined`), no `$app/stores`, and the
