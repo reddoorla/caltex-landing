@@ -121,7 +121,7 @@
           <a href="tel:{CONTACT.phoneTel}">{CONTACT.phoneDisplay}</a>
         </div>
         <div class="flex flex-col md:flex-row gap-8">
-          {"©" + new Date().getFullYear() + "  |   All right reserved"}
+          {"©" + new Date().getFullYear() + "  |   All rights reserved"}
         </div>
       </ContentWidth>
     </footer>

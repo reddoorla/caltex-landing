@@ -343,3 +343,15 @@ Not done, on purpose: the empty `<h5>` on `/aed-programs` stays, because removin
 The one worth knowing: a broken SvelteKit config also stops the dev server Playwright starts for the smoke tests, so the run ended as "Timed out waiting from config.webServer" and the gate written for that mistake never ran. `pnpm test:smoke` now runs the gate first through `playwright.no-server.config.ts`, which starts nothing. Passing no config to `sveltekit()`, a wrong `$lib` alias and a `$app/stores` import each fail in a named test in about two seconds. The gate still runs again inside the main suite; that costs two seconds and keeps the main config the shared one.
 
 The origin check now runs as a Netlify production build does (`NETLIFY`, `CI`, `CONTEXT`, `NODE_ENV`). A read written as a cast, `(env as Record<…>).NAME`, is seen, and so is `env?.NAME`. `netlify.toml` said the CSP came from SvelteKit; no page has one but `/slice-simulator`, whose `frame-ancestors` comes from `src/hooks.server.ts`, and the comment now says so.
+
+## 2026-12-30 — Maintenance tools 0.127.0
+
+`tests/smoke/mobile-overflow.spec.ts` uses the fleet's shared `measure()` instead of its own copy (reddoorla/reddoor-maintenance#1934). Unlike the copy, the shared one does not count text hidden by a box that clips it, and it also reports text cut at the left edge.
+
+The footer said "All right reserved" and now says "All rights reserved" (reddoorla/reddoor-maintenance#2306).
+
+The prerendered pages are the same HTML before and after, apart from the footer.
+
+`main-gate.yml` is the current template: a failure that is not the network's is reported at once instead of after 40 seconds (reddoorla/reddoor-maintenance#1897).
+
+Lands on `staging`. Production gets it at the operator's next staging → main promotion.
