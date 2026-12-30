@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { measure } from "@reddoorla/maintenance/smoke";
 import { smokeRoutes } from "./routes";
 
 // No page may be wider than a phone or a tablet, and no text a visitor can see
@@ -15,6 +16,9 @@ import { smokeRoutes } from "./routes";
 // (text wholly past it is a closed menu or a carousel slide parked off-screen,
 // not a cut), and text the browser does not paint (hidden, or opacity 0) is
 // skipped.
+//
+// measure() is the fleet's shared check (reddoorla/reddoor-maintenance#1934), which
+// carries fixture tests for each of these rules.
 // Every route in the smoke manifest, so a page added there is checked here too.
 const ROUTES = smokeRoutes.map((r) => r.path);
 const WIDTHS = [320, 390, 768, 820, 1024];
@@ -22,26 +26,6 @@ const WIDTHS = [320, 390, 768, 820, 1024];
 async function gotoLoaded(page: Page, path: string) {
   await page.goto(path, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
-}
-
-function measure(page: Page) {
-  return page.evaluate(() => {
-    const vw = document.documentElement.clientWidth;
-    const cut: string[] = [];
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      if (!n.textContent?.trim()) continue;
-      const el = n.parentElement;
-      if (el && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-      const range = document.createRange();
-      range.selectNodeContents(n);
-      const past = [...range.getClientRects()].filter((r) => r.width > 0 && r.right > vw + 1);
-      if (past.some((r) => r.left < vw - 1)) {
-        cut.push(`<${el?.tagName.toLowerCase()}> "${n.textContent.trim().slice(0, 60)}"`);
-      }
-    }
-    return { scrollWidth: document.documentElement.scrollWidth, clientWidth: vw, cut };
-  });
 }
 
 for (const width of WIDTHS) {
