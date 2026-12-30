@@ -346,7 +346,7 @@ The origin check now runs as a Netlify production build does (`NETLIFY`, `CI`, `
 
 ## 2026-12-30 — Maintenance tools 0.127.0
 
-`tests/smoke/mobile-overflow.spec.ts` uses the fleet's shared `measure()` instead of its own copy (reddoorla/reddoor-maintenance#1934). The copy was an older rule, so this one judges some text differently: text wholly past the edge, or hidden by a box that clips it, is not a cut.
+`tests/smoke/mobile-overflow.spec.ts` uses the fleet's shared `measure()` instead of its own copy (reddoorla/reddoor-maintenance#1934). Unlike the copy, the shared one does not count text hidden by a box that clips it, and it also reports text cut at the left edge.
 
 The footer said "All right reserved" and now says "All rights reserved" (reddoorla/reddoor-maintenance#2306).
 
