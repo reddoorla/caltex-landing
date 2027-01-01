@@ -57,4 +57,10 @@
     letter-spacing: 1px;
     text-transform: uppercase;
   }
+
+  /* Drawn on the edge, the browser's ring disappears into the black border. */
+  a:focus-visible,
+  button:focus-visible {
+    outline-offset: 3px;
+  }
 </style>

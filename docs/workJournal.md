@@ -355,3 +355,9 @@ The prerendered pages are the same HTML before and after, apart from the footer.
 `main-gate.yml` is the current template: a failure that is not the network's is reported at once instead of after 40 seconds (reddoorla/reddoor-maintenance#1897).
 
 Lands on `staging`. Production gets it at the operator's next staging → main promotion.
+
+## 2027-01-01 — "Request Info" shows keyboard focus (`fix/request-info-focus-ring`, into `staging`)
+
+Tabbing to the header's "Request Info" button changed nothing a visitor could see. The browser did draw its ring, but on the button's edge, where the button has a 2px black border of its own. The ring now sits 3px outside the border, on every button built from `DefaultButton`. Nothing changes for a mouse or a finger.
+
+Found by tabbing through the live site and comparing pixels, which a style check would have missed: the computed outline was there all along.
